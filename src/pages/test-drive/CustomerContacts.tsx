@@ -26,6 +26,7 @@ import { PaginationControls } from '@/components/common/PaginationControls'
 import { SelectField } from '@/components/common/SelectField'
 import { createMasterDataCollection } from '@/utils/collections'
 import { BOOKING_STATUS } from '@/configs/constants'
+import { usePermission } from '@/hooks/usePermission'
 
 const ITEMS_PER_PAGE = 10
 
@@ -39,6 +40,7 @@ export function CustomerContacts() {
   const [currentPage, setCurrentPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const { store } = useAuth()
+  const { isAdmin } = usePermission()
   const toast = useToast()
 
   const statusCollection = useMemo(
@@ -77,7 +79,10 @@ export function CustomerContacts() {
         data,
         error,
         totalCount: count
-      } = await getConfirmedCustomerContacts(store?.id || null, options)
+      } = await getConfirmedCustomerContacts(store?.id || null, {
+        ...options,
+        includeAll: isAdmin
+      })
 
       if (error) {
         toast.error(error.message || 'Không thể tải danh sách khách hàng', {
@@ -96,17 +101,17 @@ export function CustomerContacts() {
   }
 
   useEffect(() => {
-    if (store?.id) {
+    if (store?.id || isAdmin) {
       loadContacts()
     } else {
       setIsLoading(false)
     }
-  }, [currentPage, debouncedSearch, status, store?.id])
+  }, [currentPage, debouncedSearch, status, store?.id, isAdmin])
 
   if (isLoading && contacts.length === 0) {
     return (
-      <Container maxW='1200px' py={8}>
-        <Card.Root bg='white' borderRadius='16px' p={8}>
+      <Container maxW='1200px' py={8} bg='#FFF'>
+        <Card.Root bg='white' borderRadius='16px' p={8} >
           <Flex justify='center' align='center' minH='400px'>
             <Spinner size='lg' color='#204ED3' />
           </Flex>
@@ -116,7 +121,7 @@ export function CustomerContacts() {
   }
 
   return (
-    <Container maxW='1200px' py={8}>
+    <Container maxW='1200px' py={8} bg='#FFF'>
       <VStack align='stretch' gap={6}>
         <VStack align='stretch' gap={2}>
           <Heading fontSize='24px' fontWeight='700' color='#04113E'>
@@ -174,16 +179,16 @@ export function CustomerContacts() {
               <ScrollArea.Viewport>
                 <Table.Root>
                   <Table.Header>
-                    <Table.Row>
-                      <Table.ColumnHeader>Khách hàng</Table.ColumnHeader>
-                      <Table.ColumnHeader>Thông tin liên hệ</Table.ColumnHeader>
-                      <Table.ColumnHeader>Thời gian hẹn</Table.ColumnHeader>
-                      <Table.ColumnHeader>Địa điểm</Table.ColumnHeader>
+                    <Table.Row bg='#FFF'>
+                      <Table.ColumnHeader color='#04113E'>Khách hàng</Table.ColumnHeader>
+                      <Table.ColumnHeader color='#04113E'>Thông tin liên hệ</Table.ColumnHeader>
+                      <Table.ColumnHeader color='#04113E'>Thời gian hẹn</Table.ColumnHeader>
+                      <Table.ColumnHeader color='#04113E'>Địa điểm</Table.ColumnHeader>
                     </Table.Row>
                   </Table.Header>
-                  <Table.Body>
+                  <Table.Body bg='#FFF'>
                     {contacts.length === 0 ? (
-                      <Table.Row>
+                      <Table.Row bg='#FFF'>
                         <Table.Cell colSpan={4}>
                           <Flex justify='center' align='center' py={8}>
                             <Text fontSize='14px' color='#6B7280'>
@@ -194,7 +199,7 @@ export function CustomerContacts() {
                       </Table.Row>
                     ) : (
                       contacts.map(contact => (
-                        <Table.Row key={contact.id}>
+                        <Table.Row key={contact.id} bg='#FFF'>
                           <Table.Cell>
                             <HStack gap={3}>
                               {contact.profile?.avatarUrl ? (
@@ -216,7 +221,7 @@ export function CustomerContacts() {
                                   alignItems='center'
                                   justifyContent='center'
                                 >
-                                  <Text fontSize='14px' fontWeight='600' color='#737373'>
+                                  <Text fontSize='14px' fontWeight='600' color='#04113E'>
                                     {(contact.profile?.fullName || contact.fullName)
                                       .charAt(0)
                                       .toUpperCase()}
@@ -228,7 +233,7 @@ export function CustomerContacts() {
                                   {contact.profile?.fullName || contact.fullName}
                                 </Text>
                                 {contact.profile?.email && (
-                                  <Text fontSize='12px' color='#6B7280'>
+                                  <Text fontSize='12px' color='#04113E'>
                                     {contact.profile.email}
                                   </Text>
                                 )}
@@ -241,19 +246,19 @@ export function CustomerContacts() {
                                 {contact.profile?.phone || contact.phone}
                               </Text>
                               {contact.profile?.address && (
-                                <Text fontSize='12px' color='#6B7280' lineClamp={1}>
+                                <Text fontSize='12px' color='#04113E' lineClamp={1}>
                                   {contact.profile.address}
                                 </Text>
                               )}
                             </VStack>
                           </Table.Cell>
                           <Table.Cell>
-                            <Text fontSize='14px' color='#04113E'>
+                            <Text color='#04113E' fontSize='14px'>
                               {formatDate(contact.scheduledAt, 'dd/MM/yyyy HH:mm')}
                             </Text>
                           </Table.Cell>
                           <Table.Cell>
-                            <Text fontSize='14px' color='#04113E' lineClamp={2}>
+                            <Text color='#04113E' fontSize='14px' lineClamp={2}>
                               {contact.location}
                             </Text>
                           </Table.Cell>

@@ -3,7 +3,7 @@ import { Link as RouterLink, useNavigate } from 'react-router'
 import { FaUser } from 'react-icons/fa'
 import { HiBars3, HiOutlineHeart, HiOutlineClipboardDocumentList } from 'react-icons/hi2'
 import { IoCarSportOutline, IoStorefrontOutline } from 'react-icons/io5'
-import { FiLogOut, FiShield, FiCalendar, FiUsers } from 'react-icons/fi'
+import { FiLogOut, FiShield, FiCalendar, FiUsers, FiUser } from 'react-icons/fi'
 import { logout } from '@/api/auth'
 import { useToast } from '@/hooks/useToast'
 import { useAuth } from '@/hooks/useAuth'
@@ -15,7 +15,11 @@ import { USER_ROLE } from '@/configs/constants'
 export function Header() {
   const navigate = useNavigate()
   const toast = useToast()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, profile } = useAuth() // Subscribe to profile to trigger re-render on role change
+
+  const handleStores = () => {
+    navigate(PATHS.STORES)
+  }
 
   const handleLogout = async () => {
     try {
@@ -122,7 +126,10 @@ export function Header() {
                   <Portal>
                     <Menu.Positioner>
                       <Menu.Content minW='200px'>
-                        <ProtectedComponent roles={[USER_ROLE.SELLER, USER_ROLE.ADMIN]}>
+                        <ProtectedComponent
+                          roles={[USER_ROLE.SELLER, USER_ROLE.ADMIN]}
+                          showWhileLoading
+                        >
                           <Menu.Item
                             value='manage-listings'
                             onClick={() => navigate(PATHS.USER.MANAGE_LISTINGS)}
@@ -133,7 +140,7 @@ export function Header() {
                             Quản lý tin
                           </Menu.Item>
                         </ProtectedComponent>
-                        <ProtectedComponent roles={[USER_ROLE.SELLER, USER_ROLE.ADMIN]}>
+                        <ProtectedComponent roles={[USER_ROLE.ADMIN]} showWhileLoading>
                           <Menu.Item
                             value='test-drives'
                             onClick={() => navigate(PATHS.TEST_DRIVES)}
@@ -144,7 +151,7 @@ export function Header() {
                             Quản lý lịch hẹn
                           </Menu.Item>
                         </ProtectedComponent>
-                        <ProtectedComponent roles={[USER_ROLE.SELLER, USER_ROLE.ADMIN]}>
+                        <ProtectedComponent roles={[USER_ROLE.ADMIN]} showWhileLoading>
                           <Menu.Item
                             value='customer-contacts'
                             onClick={() => navigate(PATHS.CUSTOMER_CONTACTS)}
@@ -155,7 +162,7 @@ export function Header() {
                             Danh sách khách hàng
                           </Menu.Item>
                         </ProtectedComponent>
-                        <ProtectedComponent roles={[USER_ROLE.ADMIN]}>
+                        <ProtectedComponent roles={[USER_ROLE.ADMIN]} showWhileLoading>
                           <Menu.Item value='admin' onClick={() => navigate(PATHS.ADMIN.ROOT)}>
                             <Icon>
                               <FiShield />
@@ -163,6 +170,12 @@ export function Header() {
                             Admin
                           </Menu.Item>
                         </ProtectedComponent>
+                        <Menu.Item value='stores' onClick={handleStores}>
+                          <Icon>
+                            <FiUser />
+                          </Icon>
+                          Hồ sơ
+                        </Menu.Item>
                         <Menu.Item value='logout' onClick={handleLogout}>
                           <Icon>
                             <FiLogOut />

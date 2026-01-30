@@ -32,6 +32,7 @@ import { PaginationControls } from '@/components/common/PaginationControls'
 import { SelectField } from '@/components/common/SelectField'
 import { createMasterDataCollection } from '@/utils/collections'
 import { BOOKING_STATUS } from '@/configs/constants'
+import { usePermission } from '@/hooks/usePermission'
 
 type FilterState = {
   q: string
@@ -52,6 +53,7 @@ export function TestDrives() {
   const [currentPage, setCurrentPage] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
   const { user, store } = useAuth()
+  const { isAdmin } = usePermission()
   const toast = useToast()
 
   const statusCollection = useMemo(
@@ -106,7 +108,10 @@ export function TestDrives() {
         data,
         error,
         totalCount: count
-      } = await getTestDriveBookings(store?.id || null, options)
+      } = await getTestDriveBookings(store?.id || null, {
+        ...options,
+        includeAll: isAdmin
+      })
 
       if (error) {
         toast.error(error.message || 'Không thể tải danh sách lịch hẹn')
@@ -132,12 +137,12 @@ export function TestDrives() {
   }
 
   useEffect(() => {
-    if (store?.id) {
+    if (store?.id || isAdmin) {
       loadBookings()
     } else {
       setIsLoading(false)
     }
-  }, [currentPage, debouncedSearch, filters.status, filters.dateRange, store?.id])
+  }, [currentPage, debouncedSearch, filters.status, filters.dateRange, store?.id, isAdmin])
 
   const handleCancel = async (bookingId: string) => {
     try {
@@ -226,6 +231,7 @@ export function TestDrives() {
               <Box position='relative' flex='1' minW='200px'>
                 <Input
                   placeholder='Tìm kiếm theo tên khách hàng, SĐT, tên xe...'
+                  color='#04113E'
                   value={filters.q}
                   onChange={e => handleFilterChange('q', e.target.value)}
                   pl={9}
@@ -285,29 +291,29 @@ export function TestDrives() {
                     <ScrollArea.Content>
                       <Table.Root>
                         <Table.Header>
-                          <Table.Row>
-                            <Table.ColumnHeader minW='150px'>Khách hàng</Table.ColumnHeader>
-                            <Table.ColumnHeader minW='120px'>Dòng xe</Table.ColumnHeader>
-                            <Table.ColumnHeader minW='140px'>Thời gian</Table.ColumnHeader>
-                            <Table.ColumnHeader minW='150px'>Địa điểm</Table.ColumnHeader>
-                            <Table.ColumnHeader minW='100px'>Bài đăng</Table.ColumnHeader>
-                            <Table.ColumnHeader minW='120px'>Trạng thái</Table.ColumnHeader>
-                            <Table.ColumnHeader textAlign='right' minW='180px'>
+                          <Table.Row bg='#FFF'>
+                            <Table.ColumnHeader color='#04113E' minW='150px'>Khách hàng</Table.ColumnHeader>
+                            <Table.ColumnHeader color='#04113E' minW='120px'>Dòng xe</Table.ColumnHeader>
+                            <Table.ColumnHeader color='#04113E' minW='140px'>Thời gian</Table.ColumnHeader>
+                            <Table.ColumnHeader color='#04113E' minW='150px'>Địa điểm</Table.ColumnHeader>
+                            <Table.ColumnHeader color='#04113E' minW='100px'>Bài đăng</Table.ColumnHeader>
+                            <Table.ColumnHeader color='#04113E' minW='120px'>Trạng thái</Table.ColumnHeader>
+                            <Table.ColumnHeader color='#04113E' textAlign='right' minW='180px'>
                               Thao tác
                             </Table.ColumnHeader>
                           </Table.Row>
                         </Table.Header>
-                        <Table.Body>
+                        <Table.Body >
                           {bookings.map(booking => {
                             const dateTime = formatDateTime(booking.scheduledAt)
                             return (
-                              <Table.Row key={booking.id} _hover={{ bg: 'gray.50' }}>
+                              <Table.Row key={booking.id} _hover={{ bg: 'gray.50' }} bg='#FFF'>
                                 <Table.Cell>
                                   <VStack align='flex-start' gap={1}>
-                                    <Text fontWeight='600' lineClamp={1} title={booking.fullName}>
+                                    <Text color='#04113E' fontWeight='600' lineClamp={1} title={booking.fullName}>
                                       {booking.fullName}
                                     </Text>
-                                    <Text color='gray.500' fontSize='sm' lineClamp={1}>
+                                    <Text color='#04113E' fontSize='sm' lineClamp={1}>
                                       {booking.phone}
                                     </Text>
                                   </VStack>
@@ -315,6 +321,7 @@ export function TestDrives() {
                                 <Table.Cell>
                                   <Text
                                     fontSize='sm'
+                                    color='#04113E'
                                     lineClamp={1}
                                     title={booking.product?.model || 'N/A'}
                                   >
@@ -323,8 +330,8 @@ export function TestDrives() {
                                 </Table.Cell>
                                 <Table.Cell>
                                   <VStack align='flex-start' gap={1}>
-                                    <Text lineClamp={1}>{dateTime.date}</Text>
-                                    <Text color='gray.500' fontSize='sm' lineClamp={1}>
+                                    <Text color='#04113E' lineClamp={1}>{dateTime.date}</Text>
+                                    <Text color='#04113E' fontSize='sm' lineClamp={1}>
                                       {dateTime.time}
                                     </Text>
                                   </VStack>
@@ -332,10 +339,11 @@ export function TestDrives() {
                                 <Table.Cell>
                                   <Text
                                     fontSize='sm'
+                                    color='#04113E'
                                     lineClamp={2}
                                     title={booking.location || 'N/A'}
                                   >
-                                    {booking.location || 'N/A'}
+                                    {booking.location || 'N/A' || 'N/A'}
                                   </Text>
                                 </Table.Cell>
                                 <Table.Cell>
@@ -346,6 +354,8 @@ export function TestDrives() {
                                     onClick={() =>
                                       window.open(`/products/${booking.productId}`, '_blank')
                                     }
+                                    color='#04113E'
+                                    _hover={{ bg: '#204ED3', color: 'white' }}
                                   >
                                     <Icon>
                                       <FiExternalLink />
