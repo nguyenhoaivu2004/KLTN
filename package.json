@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "server": "tsx server/index.ts",
+    "dev:server": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint . --ext ts,tsx --fix",
@@ -26,7 +28,9 @@
     "awesome-phonenumber": "^7.5.0",
     "camelcase-keys": "^10.0.1",
     "chakra-dayzed-datepicker": "^3.0.0",
+    "cors": "^2.8.5",
     "date-fns": "^4.1.0",
+    "express": "^4.21.0",
     "lucide-react": "^0.545.0",
     "next-themes": "^0.4.6",
     "openai": "^6.9.1",

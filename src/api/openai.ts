@@ -1,4 +1,8 @@
 import OpenAI from 'openai'
+import { env } from '@/configs/env'
+
+/** Có dùng server API riêng không (API key nằm trên server) */
+const useServerApi = () => !!env.API_BASE_URL
 
 const getOpenAIClient = () => {
   const apiKey = import.meta.env['VITE_OPENAI_API_KEY']
@@ -34,6 +38,8 @@ interface ChatMessage {
 
 /**
  * Gửi tin nhắn đến OpenAI ChatGPT và nhận phản hồi
+ * Nếu VITE_API_BASE_URL được cấu hình → gọi qua server (API key an toàn trên server)
+ * Ngược lại → gọi trực tiếp từ browser (cần VITE_OPENAI_API_KEY)
  * @param userMessage - Tin nhắn từ người dùng
  * @param chatHistory - Lịch sử chat (optional)
  * @returns Phản hồi từ AI
@@ -43,8 +49,21 @@ export async function sendMessageToOpenAI(
   chatHistory: ChatMessage[] = []
 ): Promise<string> {
   try {
-    const openai = getOpenAIClient()
+    if (useServerApi()) {
+      const baseUrl = env.API_BASE_URL.replace(/\/$/, '')
+      const res = await fetch(`${baseUrl}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: userMessage, chatHistory })
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        return data?.error ?? 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau.'
+      }
+      return data?.response ?? 'Xin lỗi, tôi không thể trả lời lúc này.'
+    }
 
+    const openai = getOpenAIClient()
     const messages: ChatMessage[] = [
       { role: 'system', content: SYSTEM_PROMPT },
       ...chatHistory,
@@ -81,5 +100,5 @@ export async function sendMessageToOpenAI(
 }
 
 export function isOpenAIConfigured(): boolean {
-  return !!import.meta.env["VITE_OPENAI_API_KEY"];
+  return !!env.API_BASE_URL || !!import.meta.env['VITE_OPENAI_API_KEY']
 }
